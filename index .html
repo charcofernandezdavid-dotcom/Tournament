@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Torneos">
+<title>Torneos ESO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #f0c040;
+    --accent2: #e05a2b;
+    --text: #f0f0f8;
+    --muted: #6b6b8a;
+    --success: #3ddc84;
+    --danger: #ff4757;
+    --blue: #4a9eff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: var(--accent); }
+  .header-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .btn-icon {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+  }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
+    cursor: pointer;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item .nav-label { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+  .nav-item.active .nav-label { color: var(--accent); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--accent)); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+
+  /* BADGES */
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-sport { background: rgba(240,192,64,0.15); color: var(--accent); }
+  .badge-liga { background: rgba(74,158,255,0.15); color: var(--blue); }
+    .badge-eliminatoria { background: rgba(224,90,43,0.15); color: var(--accent2); }
+  .badge-grupos { background: rgba(61,220,132,0.15); color: var(--success); }
+  .badge-activo { background: rgba(61,220,132,0.15); color: var(--success); }
+  .badge-finalizado { background: rgba(107,107,138,0.2); color: var(--muted); }
+
+  /* SPORT ICONS */
+  .sport-icon { font-size: 28px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 6px;
+  }
+
+  /* COURSE FILTER */
+  .filter-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-chip.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: rgba(255,71,87,0.15); border: 1px solid rgba(255,71,87,0.3); color: var(--danger); }
+  .btn:active { transform: scale(0.97); }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 14px; }
+  .input-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+  .input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus { border-color: var(--accent); }
+  select.input { appearance: none; }
+
+  /* SCORE BUTTONS */
+  .score-btn {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    border: none;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+  }
+  .score-btn:active { transform: scale(0.9); }
+  .score-plus { background: var(--accent); color: var(--bg); }
+  .score-minus { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .score-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--text);
+    min-width: 60px;
+    text-align: center;
+    line-height: 1;
+  }
+  .score-team-name { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .score-team { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .score-vs { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); padding: 0 4px; }
+
+  /* CLASIFICACIÓN TABLE */
+  .tabla-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 6px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child { text-align: left; }
+  td { padding: 10px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: none; }
+  .pos-1 td:first-child { color: var(--accent); font-weight: 700; }
+  .pos-2 td:first-child { color: #c0c0c0; font-weight: 600; }
+  .pos-3 td:first-child { color: #cd7f32; font-weight: 600; }
+  .pts { font-weight: 700; color: var(--text); }
+
+  /* PARTIDO CARD */
+  .partido-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .partido-card:active { border-color: var(--accent); }
+  .partido-teams { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .partido-team { font-size: 14px; font-weight: 600; }
+  .partido-result { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); letter-spacing: 2px; }
+  .partido-pending { font-size: 20px; color: var(--muted); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; margin-bottom: 20px; }
+
+  /* LIVE INDICATOR */
+  .live-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; animation: pulse 1s infinite; display: inline-block; margin-right: 4px; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border: none;
+    border-radius: 16px;
+    font-size: 26px;
+    color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(240,192,64,0.4);
+    z-index: 50;
+    transition: all 0.2s;
+  }
+  .fab:active { transform: scale(0.93); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* TOGGLE FORMAT */
+  .format-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .format-btn {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+  .format-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,0.08); }
+  .format-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  /* TIMER */
+  .timer-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-align: center;
+  }
+  .timer-controls { display: flex; gap: 8px; margin-top: 10px; }
+  .timer-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .timer-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    text-align: center;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .timer-big.running { color: var(--accent); }
+  .timer-big.paused  { color: var(--muted); }
+  .timer-big.warning { color: var(--danger); animation: timerFlash 0.8s infinite; }
+  @keyframes timerFlash { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .timer-row { display: flex; gap: 8px; margin-top: 10px; }
+  .timer-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .timer-btn:active { transform: scale(0.95); }
+  .t-play  { background: var(--accent); color: var(--bg); }
+  .t-pause { background: rgba(240,192,64,0.15); border: 1px solid rgba(240,192,64,0.3); color: var(--accent); }
+  .t-stop  { background: rgba(255,71,87,0.12); border: 1px solid rgba(255,71,87,0.3); color: var(--danger); }
+  .t-mode  { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+  .timer-presets { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .preset-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-chip:active { border-color: var(--accent); color: var(--accent); }
+  /* Live timer big */
+  .live-timer-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 5px;
+    text-align: center;
+    margin: 8px 0 20px;
+  }
+  .live-timer-big.running { color: var(--accent); }
+  .live-timer-big.paused  { color: var(--muted); }
+  .live-timer-big.warning { color: var(--danger); animation: timerFlash 0.8s infinite; }
+
+  /* GRUPOS */
+  .grupo-header {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="header-logo">⚡ Torneos</div>
+      <div class="header-sub">Educación Física</div>
+    </div>
+  </div>
+  <div id="headerCtx" style="font-size:13px;color:var(--muted);text-align:right;line-height:1.4;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- PAGE: INICIO -->
+  <div class="page active" id="page-inicio">
+    <div class="filter-scroll" id="cursoFilter">
+      <div class="filter-chip active" data-curso="todos">Todos</div>
+      <div class="filter-chip" data-curso="1ESO">1º ESO</div>
+      <div class="filter-chip" data-curso="2ESO">2º ESO</div>
+      <div class="filter-chip" data-curso="3ESO">3º ESO</div>
+      <div class="filter-chip" data-curso="4ESO">4º ESO</div>
+      <div class="filter-chip" data-curso="1BACH">1º BACH</div>
+    </div>
+    <div class="section-title">Torneos activos</div>
+    <div id="listaTorneos"></div>
+    <div style="height:80px"></div>
+  </div>
+
+  <!-- PAGE: PARTIDOS -->
+  <div class="page" id="page-partidos">
+    <div id="partidosContent"></div>
+    <div style="height:80px"></div>
+  </div>
+
+  <!-- PAGE: CLASIFICACION -->
+  <div class="page" id="page-clasificacion">
+    <div id="clasificacionContent"></div>
+  </div>
+
+  <!-- PAGE: LIVE -->
+  <div class="page" id="page-live">
+    <div id="liveContent"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-page="inicio" onclick="navTo('inicio')">
+    <span class="nav-icon">🏆</span>
+    <span class="nav-label">Torneos</span>
+  </div>
+  <div class="nav-item" data-page="partidos" onclick="navTo('partidos')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Partidos</span>
+  </div>
+  <div class="nav-item" data-page="clasificacion" onclick="navTo('clasificacion')">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">Clasificación</span>
+  </div>
+  <div class="nav-item" data-page="live" onclick="navTo('live')">
+    <span class="nav-icon">🔴</span>
+    <span class="nav-label">En Vivo</span>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fabBtn" onclick="openFab()">＋</button>
+
+<!-- MODAL: NUEVO TORNEO -->
+<div class="modal-overlay" id="modalNuevoTorneo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo Torneo</div>
+    <div class="input-group">
+      <label class="input-label">Curso</label>
+      <select class="input" id="nt-curso">
+        <option value="1ESO">1º ESO</option>
+        <option value="2ESO">2º ESO</option>
+        <option value="3ESO">3º ESO</option>
+        <option value="4ESO">4º ESO</option>
+        <option value="1BACH">1º Bachillerato</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Deporte</label>
+      <select class="input" id="nt-deporte">
+        <option value="⚽ Fútbol">⚽ Fútbol</option>
+        <option value="🏐 Voleibol">🏐 Voleibol</option>
+        <option value="🏀 Baloncesto">🏀 Baloncesto</option>
+        <option value="🤾 Balonmano">🤾 Balonmano</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Nombre del torneo (opcional)</label>
+      <input class="input" id="nt-nombre" type="text" placeholder="Ej: Copa Primavera">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Formato</label>
+      <div class="format-grid">
+        <div class="format-btn active" data-fmt="liga" onclick="selectFormat(this,'liga')"><span class="format-icon">🔄</span>Liga</div>
+        <div class="format-btn" data-fmt="eliminatoria" onclick="selectFormat(this,'eliminatoria')"><span class="format-icon">🏆</span>Eliminatoria</div>
+        <div class="format-btn" data-fmt="grupos" onclick="selectFormat(this,'grupos')"><span class="format-icon">⚡</span>Grupos</div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Puntos por victoria</label>
+      <input class="input" id="nt-ptsv" type="number" value="3" min="1">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Puntos por empate</label>
+      <input class="input" id="nt-ptse" type="number" value="1" min="0">
+    </div>
+    <button class="btn btn-primary" onclick="crearTorneo()">Crear Torneo</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modalNuevoTorneo')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: AÑADIR EQUIPO -->
+<div class="modal-overlay" id="modalEquipo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Añadir Equipo</div>
+    <div class="input-group">
+      <label class="input-label">Nombre del equipo</label>
+      <input class="input" id="eq-nombre" type="text" placeholder="Ej: Los Tigres">
+    </div>
+    <div id="grupoSelectorWrap" style="display:none">
+      <div class="input-group">
+        <label class="input-label">Grupo</label>
+        <select class="input" id="eq-grupo"></select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="añadirEquipo()">Añadir</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modalEquipo')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO PARTIDO -->
+<div class="modal-overlay" id="modalPartido">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo Partido</div>
+    <div class="input-group">
+      <label class="input-label">Equipo Local</label>
+      <select class="input" id="p-local"></select>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Equipo Visitante</label>
+      <select class="input" id="p-visitante"></select>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Jornada / Ronda</label>
+      <input class="input" id="p-jornada" type="text" placeholder="Ej: Jornada 1">
+    </div>
+    <button class="btn btn-primary" onclick="crearPartido()">Crear Partido</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modalPartido')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: RESULTADO PARTIDO -->
+<div class="modal-overlay" id="modalResultado">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="resultado-titulo">Resultado</div>
+    <div class="score-row" id="score-row">
+      <div class="score-team">
+        <div class="score-team-name" id="res-local-name"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <button class="score-btn score-minus" onclick="changeScore('local',-1)">−</button>
+          <div class="score-display" id="res-local-score">0</div>
+          <button class="score-btn score-plus" onclick="changeScore('local',1)">+</button>
+        </div>
+      </div>
+      <div class="score-vs">VS</div>
+      <div class="score-team">
+        <div class="score-team-name" id="res-visit-name"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <button class="score-btn score-minus" onclick="changeScore('visitante',-1)">−</button>
+          <div class="score-display" id="res-visit-score">0</div>
+          <button class="score-btn score-plus" onclick="changeScore('visitante',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <!-- TIMER BLOCK -->
+    <div class="timer-block">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">⏱ Cronómetro</span>
+        <button class="preset-chip" onclick="toggleTimerMode()" id="timerModeBtn">🔄 Cuenta atrás</button>
+      </div>
+      <div class="timer-big paused" id="modalTimerDisplay">00:00</div>
+      <div class="timer-presets" id="timerPresets" style="display:none">
+        <span class="preset-chip" onclick="setCountdown(5)">5 min</span>
+        <span class="preset-chip" onclick="setCountdown(10)">10 min</span>
+        <span class="preset-chip" onclick="setCountdown(15)">15 min</span>
+        <span class="preset-chip" onclick="setCountdown(20)">20 min</span>
+        <span class="preset-chip" onclick="setCountdown(25)">25 min</span>
+        <span class="preset-chip" onclick="setCountdown(30)">30 min</span>
+      </div>
+      <div class="timer-row">
+        <button class="timer-btn t-play" id="timerPlayBtn" onclick="timerPlay()">▶ Iniciar</button>
+        <button class="timer-btn t-stop" onclick="timerReset()">⏹ Reset</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn btn-secondary" id="liveToggleBtn" onclick="toggleLive()" style="flex:1">🔴 Activar En Vivo</button>
+    </div>
+    <button class="btn btn-primary" onclick="guardarResultado()">Guardar Resultado</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-danger" onclick="eliminarPartido()">Eliminar Partido</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modalResultado')">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL: TORNEO DETAIL (equipo/partido options) -->
+<div class="modal-overlay" id="modalTorneoOpts">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="torneoOpts-title"></div>
+    <button class="btn btn-secondary" style="margin-bottom:8px" onclick="abrirModalEquipo()">👥 Añadir Equipo</button>
+    <button class="btn btn-secondary" style="margin-bottom:8px" onclick="abrirModalPartido()">➕ Nuevo Partido</button>
+    <div class="divider"></div>
+    <button class="btn btn-danger" onclick="eliminarTorneo()">🗑 Eliminar Torneo</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-secondary" onclick="closeModal('modalTorneoOpts')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  torneos: [],
+  selectedTorneoId: null,
+  selectedPartidoId: null,
+  selectedFmt: 'liga',
+  livePartidoId: null,
+  liveTimer: null,
+  liveSeconds: 0,
+  filterCurso: 'todos'
+};
+
+function save() { localStorage.setItem('torneos_eso_v2', JSON.stringify(state)); }
+function load() {
+  const d = localStorage.getItem('torneos_eso_v2');
+  if (d) state = JSON.parse(d);
+}
+load();
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ============================================================
+// NAV
+// ============================================================
+function navTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+  if (page === 'inicio') renderInicio();
+  if (page === 'partidos') renderPartidos();
+  if (page === 'clasificacion') renderClasificacion();
+  if (page === 'live') renderLive();
+  updateFab(page);
+  updateHeader(page);
+}
+
+function updateFab(page) {
+  const fab = document.getElementById('fabBtn');
+  fab.style.display = (page === 'inicio') ? 'flex' : 'none';
+}
+
+function updateHeader(page) {
+  const ctx = document.getElementById('headerCtx');
+  const t = getTorneo();
+  if (page !== 'inicio' && t) {
+    ctx.textContent = t.curso + ' · ' + t.deporte.split(' ')[1];
+  } else {
+    ctx.textContent = '';
+  }
+}
+
+// ============================================================
+// FAB
+// ============================================================
+function openFab() {
+  document.getElementById('nt-nombre').value = '';
+  document.getElementById('nt-curso').value = '1ESO';
+  document.getElementById('nt-deporte').value = '⚽ Fútbol';
+  document.getElementById('nt-ptsv').value = 3;
+  document.getElementById('nt-ptse').value = 1;
+  state.selectedFmt = 'liga';
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-fmt="liga"]').classList.add('active');
+  openModal('modalNuevoTorneo');
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// TORNEOS
+// ============================================================
+function selectFormat(el, fmt) {
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.selectedFmt = fmt;
+}
+
+function crearTorneo() {
+  const curso = document.getElementById('nt-curso').value;
+  const deporte = document.getElementById('nt-deporte').value;
+  const nombreCustom = document.getElementById('nt-nombre').value.trim();
+  const nombre = nombreCustom || `${deporte} · ${curso}`;
+  const torneo = {
+    id: uid(),
+    nombre,
+    curso,
+    deporte,
+    formato: state.selectedFmt,
+    ptsVictoria: parseInt(document.getElementById('nt-ptsv').value) || 3,
+    ptsEmpate: parseInt(document.getElementById('nt-ptse').value) || 1,
+    equipos: [],
+    partidos: [],
+    grupos: state.selectedFmt === 'grupos' ? { A: [], B: [] } : null,
+    estado: 'activo'
+  };
+  state.torneos.push(torneo);
+  state.selectedTorneoId = torneo.id;
+  save();
+  closeModal('modalNuevoTorneo');
+  renderInicio();
+}
+
+function eliminarTorneo() {
+  if (!confirm('¿Eliminar este torneo y todos sus datos?')) return;
+  state.torneos = state.torneos.filter(t => t.id !== state.selectedTorneoId);
+  state.selectedTorneoId = state.torneos.length ? state.torneos[0].id : null;
+  save();
+  closeModal('modalTorneoOpts');
+  renderInicio();
+}
+
+function getTorneo(id) {
+  const tid = id || state.selectedTorneoId;
+  return state.torneos.find(t => t.id === tid);
+}
+
+function selectTorneo(id) {
+  state.selectedTorneoId = id;
+  save();
+}
+
+// ============================================================
+// EQUIPOS
+// ============================================================
+function abrirModalEquipo() {
+  closeModal('modalTorneoOpts');
+  const t = getTorneo();
+  if (!t) return;
+  document.getElementById('eq-nombre').value = '';
+  const wrap = document.getElementById('grupoSelectorWrap');
+  const sel = document.getElementById('eq-grupo');
+  if (t.formato === 'grupos' && t.grupos) {
+    wrap.style.display = 'block';
+    sel.innerHTML = Object.keys(t.grupos).map(g => `<option value="${g}">Grupo ${g}</option>`).join('');
+  } else {
+    wrap.style.display = 'none';
+  }
+  openModal('modalEquipo');
+}
+
+function añadirEquipo() {
+  const nombre = document.getElementById('eq-nombre').value.trim();
+  if (!nombre) return;
+  const t = getTorneo();
+  if (!t) return;
+  const eq = { id: uid(), nombre };
+  t.equipos.push(eq);
+  if (t.formato === 'grupos' && t.grupos) {
+    const g = document.getElementById('eq-grupo').value;
+    t.grupos[g].push(eq.id);
+  }
+  save();
+  closeModal('modalEquipo');
+  renderPartidos();
+  renderClasificacion();
+}
+
+// ============================================================
+// PARTIDOS
+// ============================================================
+function abrirModalPartido() {
+  closeModal('modalTorneoOpts');
+  const t = getTorneo();
+  if (!t || t.equipos.length < 2) { alert('Necesitas al menos 2 equipos'); return; }
+  const sel1 = document.getElementById('p-local');
+  const sel2 = document.getElementById('p-visitante');
+  const opts = t.equipos.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+  sel1.innerHTML = opts;
+  sel2.innerHTML = opts;
+  if (t.equipos.length > 1) sel2.value = t.equipos[1].id;
+  document.getElementById('p-jornada').value = '';
+  openModal('modalPartido');
+}
+
+function crearPartido() {
+  const localId = document.getElementById('p-local').value;
+  const visitId = document.getElementById('p-visitante').value;
+  if (localId === visitId) { alert('Los equipos deben ser distintos'); return; }
+  const t = getTorneo();
+  const partido = {
+    id: uid(),
+    localId, visitId,
+    jornada: document.getElementById('p-jornada').value.trim() || 'Jornada',
+    golesLocal: null, golesVisit: null,
+    jugado: false, enVivo: false
+  };
+  t.partidos.push(partido);
+  save();
+  closeModal('modalPartido');
+  renderPartidos();
+}
+
+function abrirResultado(partidoId) {
+  const t = getTorneo();
+  const p = t.partidos.find(x => x.id === partidoId);
+  if (!p) return;
+  state.selectedPartidoId = partidoId;
+  const local = t.equipos.find(e => e.id === p.localId);
+  const visit = t.equipos.find(e => e.id === p.visitId);
+  document.getElementById('resultado-titulo').textContent = `${local?.nombre} vs ${visit?.nombre}`;
+  document.getElementById('res-local-name').textContent = local?.nombre || '';
+  document.getElementById('res-visit-name').textContent = visit?.nombre || '';
+  document.getElementById('res-local-score').textContent = p.golesLocal ?? 0;
+  document.getElementById('res-visit-score').textContent = p.golesVisit ?? 0;
+  const liveBtn = document.getElementById('liveToggleBtn');
+  liveBtn.textContent = p.enVivo ? '⏹ Detener En Vivo' : '🔴 Activar En Vivo';
+  openModal('modalResultado');
+}
+
+function changeScore(team, delta) {
+  const t = getTorneo();
+  const p = t.partidos.find(x => x.id === state.selectedPartidoId);
+  if (!p) return;
+  if (team === 'local') {
+    p.golesLocal = Math.max(0, (p.golesLocal ?? 0) + delta);
+    document.getElementById('res-local-score').textContent = p.golesLocal;
+  } else {
+    p.golesVisit = Math.max(0, (p.golesVisit ?? 0) + delta);
+    document.getElementById('res-visit-score').textContent = p.golesVisit;
+  }
+  save();
+  // live: auto-save on each tap
+  if (p.enVivo) renderLive();
+}
+
+function toggleLive() {
+  const t = getTorneo();
+  const p = t.partidos.find(x => x.id === state.selectedPartidoId);
+  if (!p) return;
+  p.enVivo = !p.enVivo;
+  if (p.enVivo) {
+    state.livePartidoId = p.id;
+    p.golesLocal = p.golesLocal ?? 0;
+    p.golesVisit = p.golesVisit ?? 0;
+  } else {
+    if (state.livePartidoId === p.id) state.livePartidoId = null;
+  }
+  save();
+  document.getElementById('liveToggleBtn').textContent = p.enVivo ? '⏹ Detener En Vivo' : '🔴 Activar En Vivo';
+  renderLive();
+}
+
+function guardarResultado() {
+  const t = getTorneo();
+  const p = t.partidos.find(x => x.id === state.selectedPartidoId);
+  if (!p) return;
+  p.golesLocal = parseInt(document.getElementById('res-local-score').textContent) || 0;
+  p.golesVisit = parseInt(document.getElementById('res-visit-score').textContent) || 0;
+  p.jugado = true;
+  p.enVivo = false;
+  if (state.livePartidoId === p.id) state.livePartidoId = null;
+  save();
+  closeModal('modalResultado');
+  renderPartidos();
+  renderClasificacion();
+}
+
+function eliminarPartido() {
+  if (!confirm('¿Eliminar este partido?')) return;
+  const t = getTorneo();
+  t.partidos = t.partidos.filter(p => p.id !== state.selectedPartidoId);
+  save();
+  closeModal('modalResultado');
+  renderPartidos();
+  renderClasificacion();
+}
+
+// ============================================================
+// RENDER INICIO
+// ============================================================
+function renderInicio() {
+  const container = document.getElementById('listaTorneos');
+  const filtro = state.filterCurso;
+  let torneos = state.torneos;
+  if (filtro !== 'todos') torneos = torneos.filter(t => t.curso === filtro);
+
+  if (!torneos.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🏆</div><p>No hay torneos todavía.<br>Pulsa + para crear uno.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = torneos.map(t => {
+    const jugados = t.partidos.filter(p => p.jugado).length;
+    const total = t.partidos.length;
+    const isSelected = t.id === state.selectedTorneoId;
+    const fmtBadge = t.formato === 'liga' ? 'badge-liga' : t.formato === 'eliminatoria' ? 'badge-eliminatoria' : 'badge-grupos';
+    const fmtLabel = t.formato === 'liga' ? 'Liga' : t.formato === 'eliminatoria' ? 'Eliminatoria' : 'Grupos';
+    return `
+    <div class="card" style="${isSelected ? 'border-color:var(--accent)' : ''}" onclick="selectAndView('${t.id}')">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${t.nombre}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            <span class="badge badge-sport">${t.curso}</span>
+            <span class="badge ${fmtBadge}">${fmtLabel}</span>
+            <span class="badge ${t.estado === 'activo' ? 'badge-activo' : 'badge-finalizado'}">${t.estado}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div style="font-size:30px">${t.deporte.split(' ')[0]}</div>
+          <button class="btn-icon" style="width:32px;height:32px;font-size:14px" onclick="event.stopPropagation();openTorneoOpts('${t.id}')">⋯</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--muted)">
+        <span>👥 ${t.equipos.length} equipos</span>
+        <span>⚽ ${jugados}/${total} partidos</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectAndView(id) {
+  selectTorneo(id);
+  renderInicio();
+  renderPartidos();
+  renderClasificacion();
+  updateHeader('inicio');
+}
+
+function openTorneoOpts(id) {
+  selectTorneo(id);
+  const t = getTorneo(id);
+  document.getElementById('torneoOpts-title').textContent = t.nombre;
+  openModal('modalTorneoOpts');
+}
+
+// ============================================================
+// RENDER PARTIDOS
+// ============================================================
+function renderPartidos() {
+  const t = getTorneo();
+  const container = document.getElementById('partidosContent');
+  if (!t) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><p>Selecciona un torneo primero</p></div>`;
+    return;
+  }
+
+  // Group by jornada
+  const jornadas = {};
+  t.partidos.forEach(p => {
+    const j = p.jornada || 'Sin jornada';
+    if (!jornadas[j]) jornadas[j] = [];
+    jornadas[j].push(p);
+  });
+
+  let html = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="section-title" style="margin:0">${t.nombre}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-icon" onclick="abrirModalEquipo()" title="Añadir equipo">👥</button>
+        <button class="btn-icon" onclick="abrirModalPartido()" title="Nuevo partido">➕</button>
+      </div>
+    </div>`;
+
+  if (t.equipos.length === 0) {
+    html += `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Añade equipos para empezar</div>`;
+  }
+
+  if (Object.keys(jornadas).length === 0 && t.equipos.length > 0) {
+    html += `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Crea partidos para gestionar resultados</div>`;
+  }
+
+  Object.entries(jornadas).forEach(([jornada, partidos]) => {
+    html += `<div class="section-title">${jornada}</div>`;
+    partidos.forEach(p => {
+      const local = t.equipos.find(e => e.id === p.localId);
+      const visit = t.equipos.find(e => e.id === p.visitId);
+      const resultado = p.jugado ? `<div class="partido-result">${p.golesLocal} - ${p.golesVisit}</div>` :
+        p.enVivo ? `<div style="display:flex;align-items:center;gap:4px;font-family:'Bebas Neue';font-size:18px;color:var(--danger)"><span class="live-dot"></span>${p.golesLocal??0}-${p.golesVisit??0}</div>` :
+        `<div class="partido-pending">⏳</div>`;
+      html += `
+        <div class="partido-card" onclick="abrirResultado('${p.id}')">
+          <div class="partido-teams">
+            <div class="partido-team">${local?.nombre || '?'}</div>
+            <div class="partido-team" style="color:var(--muted);font-weight:400">${visit?.nombre || '?'}</div>
+          </div>
+          ${resultado}
+        </div>`;
+    });
+  });
+
+  container.innerHTML = html;
+}
+
+// ============================================================
+// RENDER CLASIFICACION
+// ============================================================
+function calcClasificacion(t, equipoIds) {
+  const eqIds = equipoIds || t.equipos.map(e => e.id);
+  const stats = {};
+  eqIds.forEach(id => {
+    const eq = t.equipos.find(e => e.id === id);
+    stats[id] = { nombre: eq?.nombre || '?', pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, pts:0 };
+  });
+  t.partidos.filter(p => p.jugado).forEach(p => {
+    if (!stats[p.localId] || !stats[p.visitId]) return;
+    const gl = p.golesLocal, gv = p.golesVisit;
+    stats[p.localId].pj++; stats[p.visitId].pj++;
+    stats[p.localId].gf += gl; stats[p.localId].gc += gv;
+    stats[p.visitId].gf += gv; stats[p.visitId].gc += gl;
+    if (gl > gv) {
+      stats[p.localId].pg++; stats[p.localId].pts += t.ptsVictoria;
+      stats[p.visitId].pp++;
+    } else if (gl < gv) {
+      stats[p.visitId].pg++; stats[p.visitId].pts += t.ptsVictoria;
+      stats[p.localId].pp++;
+    } else {
+      stats[p.localId].pe++; stats[p.localId].pts += t.ptsEmpate;
+      stats[p.visitId].pe++; stats[p.visitId].pts += t.ptsEmpate;
+    }
+  });
+  return Object.values(stats).sort((a,b) => b.pts - a.pts || (b.gf-b.gc) - (a.gf-a.gc) || b.gf - a.gf);
+}
+
+function renderTabla(rows) {
+  if (!rows.length) return '<div style="color:var(--muted);font-size:13px;padding:8px 0">Sin datos aún</div>';
+  return `
+    <div class="tabla-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th style="text-align:left;min-width:80px">Equipo</th>
+        <th>PJ</th><th>PG</th><th>PE</th><th>PP</th>
+        <th>GF</th><th>GC</th><th>DG</th><th>PTS</th>
+      </tr></thead>
+      <tbody>
+        ${rows.map((r, i) => `
+          <tr class="${i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':''}">
+            <td>${i+1}</td>
+            <td>${r.nombre}</td>
+            <td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td>
+            <td>${r.gf}</td><td>${r.gc}</td>
+            <td>${r.gf-r.gc > 0 ? '+' : ''}${r.gf-r.gc}</td>
+            <td class="pts">${r.pts}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`;
+}
+
+function renderClasificacion() {
+  const t = getTorneo();
+  const container = document.getElementById('clasificacionContent');
+  if (!t) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📊</div><p>Selecciona un torneo primero</p></div>`;
+    return;
+  }
+
+  let html = `<div class="section-title" style="margin-bottom:12px">${t.nombre} · ${t.deporte}</div>`;
+
+  if (t.formato === 'grupos' && t.grupos) {
+    Object.entries(t.grupos).forEach(([g, ids]) => {
+      const rows = calcClasificacion(t, ids);
+      html += `<div class="grupo-header">Grupo ${g}</div>`;
+      html += `<div class="card" style="padding:12px">${renderTabla(rows)}</div>`;
+    });
+    // Equipos sin grupo
+    const enGrupos = Object.values(t.grupos).flat();
+    const sinGrupo = t.equipos.filter(e => !enGrupos.includes(e.id));
+    if (sinGrupo.length) {
+      const rows = calcClasificacion(t, sinGrupo.map(e => e.id));
+      html += `<div class="grupo-header">Sin Grupo</div>`;
+      html += `<div class="card" style="padding:12px">${renderTabla(rows)}</div>`;
+    }
+  } else {
+    const rows = calcClasificacion(t);
+    html += `<div class="card" style="padding:12px">${renderTabla(rows)}</div>`;
+  }
+
+  // Top scorers line
+  const jugados = t.partidos.filter(p => p.jugado).length;
+  const totalGoles = t.partidos.filter(p => p.jugado).reduce((s, p) => s + p.golesLocal + p.golesVisit, 0);
+  html += `
+    <div class="card" style="display:flex;gap:20px;justify-content:center;padding:14px">
+      <div style="text-align:center"><div style="font-family:'Bebas Neue';font-size:28px;color:var(--accent)">${jugados}</div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Partidos</div></div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div style="text-align:center"><div style="font-family:'Bebas Neue';font-size:28px;color:var(--accent)">${totalGoles}</div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Goles/Pts</div></div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div style="text-align:center"><div style="font-family:'Bebas Neue';font-size:28px;color:var(--accent)">${t.equipos.length}</div><div style="font-size:11px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Equipos</div></div>
+    </div>`;
+
+  container.innerHTML = html;
+}
+
+// ============================================================
+// RENDER LIVE
+// ============================================================
+function renderLive() {
+  const container = document.getElementById('liveContent');
+
+  // Find live partido across all torneos
+  let livePartido = null, liveTorneo = null;
+  state.torneos.forEach(t => {
+    t.partidos.forEach(p => {
+      if (p.enVivo) { livePartido = p; liveTorneo = t; }
+    });
+  });
+
+  if (!livePartido) {
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔴</div>
+        <p>No hay ningún partido en vivo.<br><br>Entra en un partido y activa "En Vivo"<br>para que los alumnos vean el marcador aquí.</p>
+      </div>`;
+    return;
+  }
+
+  const local = liveTorneo.equipos.find(e => e.id === livePartido.localId);
+  const visit = liveTorneo.equipos.find(e => e.id === livePartido.visitId);
+
+  container.innerHTML = `
+    <div style="padding:20px 0">
+      <div style="text-align:center;margin-bottom:6px">
+        <span class="live-dot"></span>
+        <span style="font-size:12px;color:var(--danger);font-weight:700;letter-spacing:2px;text-transform:uppercase">En Vivo</span>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:4px">${liveTorneo.nombre}</div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px">${livePartido.jornada}</div>
+
+      <div class="live-timer-big ${timerClass()}" id="liveTimerDisplay">${fmtTime(timerState())}</div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px">
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:1px;margin-bottom:8px">${local?.nombre}</div>
+          <div style="font-family:'Bebas Neue';font-size:88px;line-height:1;color:var(--accent)">${livePartido.golesLocal??0}</div>
+        </div>
+        <div style="font-family:'Bebas Neue';font-size:32px;color:var(--muted)">:</div>
+        <div style="flex:1;text-align:center">
+          <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:1px;margin-bottom:8px">${visit?.nombre}</div>
+          <div style="font-family:'Bebas Neue';font-size:88px;line-height:1;color:var(--accent)">${livePartido.golesVisit??0}</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:20px;font-size:13px;color:var(--muted)">
+        ${liveTorneo.deporte}
+      </div>
+
+      <div style="padding:0 16px;display:flex;gap:8px">
+        <button class="btn btn-secondary" style="flex:1" onclick="timerPlay()" id="livePlayBtn">${timer.running ? '⏸ Pausar' : '▶ Tiempo'}</button>
+        <button class="btn btn-secondary" style="flex:1" onclick="timerReset()">⏹ Reset</button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+const timer = {
+  interval: null,
+  seconds: 0,
+  running: false,
+  mode: 'up',        // 'up' = cronómetro | 'down' = cuenta atrás
+  countdown: 0,      // segundos de cuenta atrás configurados
+  remaining: 0       // segundos restantes (modo down)
+};
+
+function fmtTime(s) {
+  const m = Math.floor(Math.abs(s) / 60).toString().padStart(2,'0');
+  const sec = (Math.abs(s) % 60).toString().padStart(2,'0');
+  return `${m}:${sec}`;
+}
+
+function timerState() {
+  if (timer.mode === 'up') return timer.seconds;
+  return timer.remaining;
+}
+
+function timerClass() {
+  if (!timer.running) return 'paused';
+  if (timer.mode === 'down' && timer.remaining <= 60) return 'warning';
+  return 'running';
+}
+
+function updateTimerDisplays() {
+  const txt = fmtTime(timerState());
+  const cls = timerClass();
+  const el = document.getElementById('modalTimerDisplay');
+  if (el) { el.textContent = txt; el.className = `timer-big ${cls}`; }
+  const liveEl = document.getElementById('liveTimerDisplay');
+  if (liveEl) { liveEl.textContent = txt; liveEl.className = `live-timer-big ${cls}`; }
+}
+
+function timerPlay() {
+  if (timer.running) {
+    // pause
+    clearInterval(timer.interval);
+    timer.running = false;
+    const btn = document.getElementById('timerPlayBtn');
+    if (btn) { btn.textContent = '▶ Continuar'; btn.className = 'timer-btn t-play'; }
+    updateTimerDisplays();
+    return;
+  }
+  // start / resume
+  if (timer.mode === 'down' && timer.remaining === 0 && timer.countdown === 0) {
+    alert('Selecciona un tiempo de cuenta atrás primero');
+    return;
+  }
+  if (timer.mode === 'down' && timer.remaining === 0) {
+    timer.remaining = timer.countdown;
+  }
+  timer.running = true;
+  const btn = document.getElementById('timerPlayBtn');
+  if (btn) { btn.textContent = '⏸ Pausar'; btn.className = 'timer-btn t-pause'; }
+  timer.interval = setInterval(() => {
+    if (timer.mode === 'up') {
+      timer.seconds++;
+    } else {
+      timer.remaining = Math.max(0, timer.remaining - 1);
+      if (timer.remaining === 0) {
+        clearInterval(timer.interval);
+        timer.running = false;
+        const b = document.getElementById('timerPlayBtn');
+        if (b) { b.textContent = '▶ Iniciar'; b.className = 'timer-btn t-play'; }
+        // buzz via vibration API if available
+        if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]);
+      }
+    }
+    updateTimerDisplays();
+  }, 1000);
+  updateTimerDisplays();
+}
+
+function timerReset() {
+  clearInterval(timer.interval);
+  timer.running = false;
+  timer.seconds = 0;
+  timer.remaining = timer.countdown;
+  const btn = document.getElementById('timerPlayBtn');
+  if (btn) { btn.textContent = '▶ Iniciar'; btn.className = 'timer-btn t-play'; }
+  updateTimerDisplays();
+}
+
+function toggleTimerMode() {
+  timerReset();
+  timer.mode = timer.mode === 'up' ? 'down' : 'up';
+  const btn = document.getElementById('timerModeBtn');
+  const presets = document.getElementById('timerPresets');
+  if (timer.mode === 'down') {
+    if (btn) btn.textContent = '🔄 Cronómetro';
+    if (presets) presets.style.display = 'flex';
+  } else {
+    if (btn) btn.textContent = '🔄 Cuenta atrás';
+    if (presets) presets.style.display = 'none';
+    timer.countdown = 0; timer.remaining = 0;
+  }
+  updateTimerDisplays();
+}
+
+function setCountdown(mins) {
+  timerReset();
+  timer.countdown = mins * 60;
+  timer.remaining = timer.countdown;
+  updateTimerDisplays();
+}
+
+// Stop timer when modal closes
+document.getElementById('modalResultado').addEventListener('click', function(e) {
+  if (e.target === this) { /* keep timer running when bg-clicking */ }
+});
+
+// ============================================================
+// COURSE FILTER
+// ============================================================
+document.getElementById('cursoFilter').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.filterCurso = chip.dataset.curso;
+  renderInicio();
+});
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderInicio();
+updateFab('inicio');
+</script>
+</body>
+</html>
